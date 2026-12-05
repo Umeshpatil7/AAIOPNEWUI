@@ -680,6 +680,18 @@ body.demo-closed .ix-fab{display:flex}
   .ix-demo{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:72vh;border-radius:16px;padding:14px 16px 18px}
   .ix-demo h4{position:sticky;top:-14px;background:#fff;padding:2px 0 8px;margin:0 0 2px;z-index:1}
 }
+
+/* Choose AA: guide the eye. Other options quiet when AAs are found; Create new highlighted when none are */
+#chOther .fx-link{color:#3d4852;font-weight:500}
+#chOther .fx-car{border-color:#8a949c}
+#chOther .fx-tip{border-color:#a3adb5;color:#7a8690}
+#chOther.emph-new #lnkNew{color:#2f7fb5}
+#chOther.emph-new #lnkNew .fx-car{border-color:#2f7fb5}
+#chOther .fx-sub{display:none}
+#secNew.sel .fx-sub{display:block}
+#nwList2 .ix-card.ix-hid{display:none}
+#nwMore .fx-car{transform:rotate(45deg)!important;margin:0 0 4px}
+#nwMore .fx-car.up{transform:rotate(-135deg)!important;margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -855,7 +867,7 @@ body.demo-closed .ix-fab{display:flex}
   <p class="fx-q" id="fxQ">Want a different AA?</p>
   <div class="fx-sec" id="secNew">
     <a class="fx-link" id="lnkNew"><span>Create a new AA account<i class="fx-tip" role="button" tabindex="0" aria-label="More info">i</i></span><i class="fx-car"></i></a>
-    <div class="fx-bub hide">Creates a new account with the AA you pick. Your AA ID will be your mobile number @ that AA. Use it if you don't have an AA account yet or want a different AA.</div>
+    <div class="fx-bub hide">Creates a new account with the AA you pick. Use it if you don't have an AA account yet or want a different AA.</div>
     <p class="fx-sub">Pick an AA below and verify with an OTP. That's it.</p>
     <div class="fx-body hide" id="newBody">
       <div class="fx-note hide" id="newNote">That AA ID didn't work. Create a new AA account in under a minute instead.</div>
@@ -1323,9 +1335,16 @@ function renderNew2(){
   const q=$('#nwQ2').value.trim().toLowerCase(); const r=AA_ORDER.map(AAby).filter(a=>a.n.toLowerCase().includes(q));
   $('#nwList2').innerHTML=r.length?r.map(a=>`<div class="ix-card ${chMode==='new'&&a.id===chId?'sel':''}" data-id="${a.id}" role="radio" tabindex="0">${lgSpan(a)}<span class="ix-nm"><b>${a.n}</b></span><span class="ix-rd"></span></div>`).join(''):'<div class="bm-none" style="padding:14px">No Account Aggregator found</div>';
   $$('#nwList2 .ix-card').forEach(c=>c.addEventListener('click',()=>{ clearSel(); c.classList.add('sel'); chMode='new'; chId=c.dataset.id; $('#chNext').disabled=false; updCta(); }));
+  newLimit();
 }
+var NW_EXP=false;
+function newLimit(){ const q=$('#nwQ2').value.trim(), cs=$$('#nwList2 .ix-card'), n=cs.length; const old=$('#nwMore'); if(old) old.remove();
+  if(q||NW_EXP||n<=3){ cs.forEach(c=>c.classList.remove('ix-hid')); if(NW_EXP&&!q&&n>3) addNwMore('Show less'); return; }
+  cs.forEach((c,i)=>c.classList.toggle('ix-hid',i>=3&&!c.classList.contains('sel'))); addNwMore(`View ${n-3} more AAs`); }
+function addNwMore(t){ const b=document.createElement('button'); b.type='button'; b.className='fx-more'; b.id='nwMore'; b.innerHTML=t+`<i class="fx-car${NW_EXP?' up':''}"></i>`;
+  b.addEventListener('click',()=>{ NW_EXP=!NW_EXP; newLimit(); if(!NW_EXP) scrollToEl($('#secNew')); }); $('#nwList2').appendChild(b); }
 $('#lnkNew').addEventListener('click',()=>{ const open=$('#newBody').classList.contains('hide'); collapseHandle(); if(chMode==='handle') clearSel();
-  if(open){ $('#secNew').classList.add('sel'); $('#newBody').classList.remove('hide'); $('#nwQ2').value=''; renderNew2(); setTimeout(()=>scrollToEl($('#secNew')),30); } else collapseNew(); });
+  if(open){ NW_EXP=false; $('#secNew').classList.add('sel'); $('#newBody').classList.remove('hide'); $('#nwQ2').value=''; renderNew2(); setTimeout(()=>scrollToEl($('#secNew')),30); } else collapseNew(); });
 $('#nwQ2').addEventListener('input',renderNew2);
 $('#chBack').addEventListener('click',()=>{ stopDisc(); if(CFG.ready&&CFG.skip){ toast('Back to the lender app'); return; } show('s-mobile'); });
 $('#chNext').addEventListener('click',()=>{ if(chMode==='handle'){ checkHandle(); return; } stopDisc(); dDone=true; const a=AAby(chId); proceedAA(chId, chMode==='handle'?$('#hIn').value.trim().toLowerCase():`${maskM()}@${a.s}`, chMode==='new'); });
@@ -1487,7 +1506,7 @@ function phase2(sc){
 
 /* ===== Final build additions ===== */
 const AA_ORDER=['saafe','phonepe','finvu','yodlee','anumati','protean','onemoney','tally','cams','nadl']; /* demo: order as sent by backend config */
-function autoOpenNew(){ if($('#newBody').classList.contains('hide')){ $('#secNew').classList.add('sel'); $('#newBody').classList.remove('hide'); $('#nwQ2').value=''; renderNew2(); } }
+function autoOpenNew(){ $('#chOther').classList.add('emph-new'); if($('#newBody').classList.contains('hide')){ NW_EXP=false; $('#secNew').classList.add('sel'); $('#newBody').classList.remove('hide'); $('#nwQ2').value=''; renderNew2(); } }
 /* tooltips on the two options */
 $$('.fx-tip').forEach(t=>{ const tg=e=>{ e.preventDefault(); e.stopPropagation(); const b=t.closest('.fx-sec').querySelector('.fx-bub'); const o=b.classList.contains('hide'); $$('.fx-bub').forEach(x=>x.classList.add('hide')); if(o) b.classList.remove('hide'); };
   t.addEventListener('click',tg); t.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') tg(e); }); });
@@ -1537,7 +1556,7 @@ function switchToCreate(){
   $('#newNote').classList.remove('hide'); autoOpenNew();
   if(!$('#chOther').classList.contains('ix-hid')) setTimeout(()=>scrollToEl($('#secNew')),30); else { revealOther(); setTimeout(()=>scrollToEl($('#secNew')),30); }
 }
-const _sf2=startFind; startFind=function(){ hFails=0; $('#newNote').classList.add('hide'); return _sf2(); };
+const _sf2=startFind; startFind=function(){ hFails=0; $('#newNote').classList.add('hide'); $('#chOther').classList.remove('emph-new'); return _sf2(); };
 $('#hIn').addEventListener('input',()=>{ if($('#hErr').textContent&&!/valid AA handle/.test($('#hErr').textContent)){ $('#hErr').textContent=''; $('#hIn').classList.remove('err'); } });
 
 /* ===== Screen 1 configs: iop_enabled x aa_mobile_editable (prototype) ===== */
