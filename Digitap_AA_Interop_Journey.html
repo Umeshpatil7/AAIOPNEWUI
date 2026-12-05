@@ -658,6 +658,17 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
 .ix-res{background:#f4f8fa;border-radius:6px;padding:7px 9px;color:#33414b!important;font-size:11.5px!important}
 .field.ro{color:#56616a;border-bottom-style:dashed;cursor:default;padding-right:26px;background:no-repeat right 2px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a949c' stroke-width='2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 018 0v4'/%3E%3C/svg%3E")}
 #s-mobile input[type=date].ro::-webkit-calendar-picker-indicator{display:none}
+
+/* "Do you have a registered AA account?" block (IOP off, mobile not passed) */
+.lg-q{margin:18px 0 6px;font:400 14px Roboto,sans-serif;color:#333}
+.lg-rd{display:flex;align-items:center;gap:12px;margin:6px 0;font:500 15.5px Roboto,sans-serif;color:#222;cursor:pointer}
+.lg-rd input{display:none}
+.lg-rd span{width:20px;height:20px;border-radius:50%;border:2px solid #6b7680;position:relative;flex:none}
+.lg-rd input:checked+span{border-color:var(--blue)}
+.lg-rd input:checked+span::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+.lg-h2{margin:18px 0 0;font:500 16px Roboto,sans-serif;color:#222}
+.lg-s{margin:4px 0 0;font:400 13px/18px Roboto,sans-serif;color:#444}
+.lg-sel{appearance:none;-webkit-appearance:none;background:no-repeat right 4px center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2353a3c6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");padding-right:26px;cursor:pointer;font:500 15px Roboto,sans-serif}
 </style>
 </head>
 <body>
@@ -673,8 +684,20 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
   <h1 class="pg-h">Link your bank account</h1>
   <p class="pg-s">We'll use these details to find your Account Aggregator (AA) accounts.</p>
   <button type="button" class="hi-tg" id="hiTg" aria-label="Change language">अ/A</button>
+  <div id="lgBlock" class="hide">
+    <p class="lg-q">Do you have a registered AA account?</p>
+    <label class="lg-rd"><input type="radio" name="lgHas" value="yes"><span></span>Yes</label>
+    <label class="lg-rd"><input type="radio" name="lgHas" value="no" checked><span></span>No</label>
+    <div id="lgNew"><h2 class="lg-h2">New user</h2><p class="lg-s">Select your preferred account aggregator to create your AA ID</p>
+      <div class="lblrow f-lbl"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M3 9.5h18"/></svg><span>Select Account Aggregator<b class="req">*</b></span></div>
+      <select class="field f-val lg-sel" id="lgAA"><option value="">Select Account Aggregator</option></select></div>
+    <div id="lgOld" class="hide"><h2 class="lg-h2">Existing user</h2><p class="lg-s">Enter the AA ID you registered with</p>
+      <div class="lblrow f-lbl"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-3.9 7.9"/></svg><span>AA ID<b class="req">*</b></span></div>
+      <input class="field f-val" id="lgVua" placeholder="e.g. 9172xxxxxx@onemoney" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="errmsg" id="lgErr"></div></div>
+  </div>
   <div class="lblrow f-lbl"><img src="data:image/png;base64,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" alt=""><span>Mobile Number<b class="req">*</b></span></div>
-  <input class="field f-val" id="mobile" inputmode="numeric" maxlength="10" value="9172895204" aria-label="Mobile Number">
+  <input class="field f-val" id="mobile" inputmode="numeric" maxlength="10" value="9172895204" placeholder="Mobile no., e.g. 7893024244" aria-label="Mobile Number">
 
   <div class="grp hide" id="panGrp">
     <div class="lblrow f-lbl" style="margin-top:30px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.500 16c.6-1.600 2-2 3-2s2.400.4 3 2M14 10h4.500M14 13h4.500"/></svg><span>PAN<b class="req">*</b></span></div>
@@ -1010,7 +1033,8 @@ if(SHOW_PAN_FIELD){ $('#panGrp').classList.remove('hide'); $('#noPanRow').classL
 dob.max=new Date().toISOString().slice(0,10);
 const PAN_RE=/^[A-Z]{5}[0-9]{4}[A-Z]$/;
 function validate1(){
-  const mOk=/^[6-9]\d{9}$/.test(mobile.value);
+  let mOk=/^[6-9]\d{9}$/.test(mobile.value);
+  if(typeof CFG!=='undefined'&&CFG.ready&&CFG.legacy) mOk=lgOk(mOk);
   let idOk=true;
   if(typeof CFG!=='undefined'&&CFG.ready){ idOk=cfgIdOk(); }
   else if(SHOW_PAN_FIELD){ idOk = noPan.checked ? !!dob.value : PAN_RE.test(pan.value.toUpperCase()); }
@@ -1542,15 +1566,34 @@ function applyCfg(){
   $('.pg-h').textContent=editable?'Link your bank account':'Confirm your details';
   $('.pg-s').textContent=editable?"We'll use these details to find your Account Aggregator (AA) accounts.":(iop?"Check your details. We'll then find your AA accounts.":'Check your details and continue.');
   $('#cfgRes').innerHTML=`<b>Result:</b> ${editable?'Screen 1 has fields to fill.':'Nothing to fill. '+(iop?'Shown as a confirm step (Decision A, recommended).':'Shown read-only here; today\'s behaviour to confirm (Decision B).')} Next → ${iop?'Choose AA':"today's AA flow (Onemoney OTP)"}.`;
-  CFG.skip=iop&&v===2;
+  CFG.skip=iop&&v===2; CFG.legacy=!iop&&!P.m;
+  $('#lgBlock').classList.toggle('hide',!CFG.legacy); if(CFG.legacy){ lgReset(); }
+  if(CFG.legacy) $('#cfgRes').innerHTML="<b>Result:</b> IOP off + mobile not passed: today's screen 1 with 'Do you have a registered AA account?' (AA dropdown for new users). With IOP on, this block is not shown.";
   if(CFG.skip) $('#cfgRes').innerHTML="<b>Result:</b> Screen 1 skipped. The journey opens straight on Choose AA (mobile hidden + IOP on). Back returns to the lender app.";
   CFG.ready=true; CFG.iop=iop; consent.checked=true; validate1();
 }
 function goStart(){ if(CFG.ready&&CFG.skip){ startFind(); } else show('s-mobile'); }
 ['dIop','dEdit','pM','pP','pD','pB'].forEach(id=>$('#'+id).addEventListener('change',()=>{ applyCfg(); stopDisc&&stopDisc(); goStart(); (document.querySelector('#app')||window).scrollTo&&$('#app').scrollTo(0,0); }));
 /* IOP = 0: Next goes straight into today's AA flow */
-const _sf3=startFind; startFind=function(){ if(CFG.ready&&!CFG.iop){ proceedAA('onemoney',`${mobile.value.slice(0,4)}xxxxxx@onemoney`,false); return; } return _sf3(); };
+const _sf3=startFind; startFind=function(){ if(CFG.ready&&!CFG.iop){
+    if(CFG.legacy&&lgMode()==='no'){ const a=AAby($('#lgAA').value); proceedAA(a.id,`${mobile.value.slice(0,4)}xxxxxx@${a.s}`,true); return; }
+    if(CFG.legacy&&lgMode()==='yes'){ const m=$('#lgVua').value.trim().toLowerCase().match(/^([0-9]{10})@([a-z0-9]+)$/), a=AAS.find(x=>x.s===m[2]); mobile.value=m[1]; proceedAA(a.id,`${m[1].slice(0,4)}xxxxxx@${a.s}`,false); return; }
+    proceedAA('onemoney',`${mobile.value.slice(0,4)}xxxxxx@onemoney`,false); return; } return _sf3(); };
 applyCfg();
+
+/* ===== IOP off + mobile not passed: "Do you have a registered AA account?" on screen 1 ===== */
+IFRAME_AAS.forEach(id=>{ const a=AAby(id), o=document.createElement('option'); o.value=id; o.textContent=a.n; $('#lgAA').appendChild(o); });
+function lgMode(){ return document.querySelector('input[name=lgHas]:checked').value; }
+function lgOk(mOk){ $('#lgErr').textContent='';
+  if(lgMode()==='no') return mOk && !!$('#lgAA').value;
+  const v=$('#lgVua').value.trim().toLowerCase(), m=v.match(/^([0-9]{10})@([a-z0-9]+)$/), a=m&&AAS.find(x=>x.s===m[2]&&IFRAME_AAS.includes(x.id));
+  if(v&&m&&!a) $('#lgErr').textContent="This AA isn't available. Check the part after @.";
+  return !!a; }
+function lgApply(){ const n=lgMode()==='no'; $('#lgNew').classList.toggle('hide',!n); $('#lgOld').classList.toggle('hide',n);
+  mobile.previousElementSibling.classList.toggle('hide',!n); mobile.classList.toggle('hide',!n); validate1(); }
+function lgReset(){ document.querySelector('input[name=lgHas][value=no]').checked=true; $('#lgAA').value=''; $('#lgVua').value=''; lgApply(); }
+$$('input[name=lgHas]').forEach(r=>r.addEventListener('change',lgApply));
+$('#lgAA').addEventListener('change',validate1); $('#lgVua').addEventListener('input',validate1);
 </script>
 </body>
 </html>
