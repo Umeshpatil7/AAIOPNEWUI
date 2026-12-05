@@ -669,6 +669,17 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
 .lg-h2{margin:18px 0 0;font:500 16px Roboto,sans-serif;color:#222}
 .lg-s{margin:4px 0 0;font:400 13px/18px Roboto,sans-serif;color:#444}
 .lg-sel{appearance:none;-webkit-appearance:none;background:no-repeat right 4px center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2353a3c6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");padding-right:26px;cursor:pointer;font:500 15px Roboto,sans-serif}
+
+/* controls dot + mobile sheet */
+.ix-fab{position:fixed;right:14px;bottom:104px;width:42px;height:42px;border:0;border-radius:50%;background:#1d252c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:210;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:.9}
+.ix-fab svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+body.demo-closed .ix-fab{display:flex}
+.ix-demo.closed{display:none!important}
+#ixMin{font-size:18px;line-height:14px}
+@media(max-width:940px){
+  .ix-demo{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:72vh;border-radius:16px;padding:14px 16px 18px}
+  .ix-demo h4{position:sticky;top:-14px;background:#fff;padding:2px 0 8px;margin:0 0 2px;z-index:1}
+}
 </style>
 </head>
 <body>
@@ -917,6 +928,7 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
 </div>
 
 
+<button type="button" class="ix-fab" id="ixFab" aria-label="Open prototype controls" title="Prototype controls"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 <div class="ix-demo" id="ixDemo"><h4>Prototype controls <span id="ixMin">–</span></h4><div class="bd">
 <div class="ix-grp">Screen 1 configs</div>
 <label>iop_enabled<select id="dIop"><option value="1">1 · Interop journey</option><option value="0">0 · Today's journey</option></select></label>
@@ -1225,7 +1237,7 @@ const AA_SCREENS=['s-otp','s-pin','s-reset','s-fi','s-select','s-fetch'];
 const maskM=()=>(mobile.value||'9172895204').slice(0,4)+'xxxxxx';
 let cur=null, chMode=null, chId=null, nwId=null, fT, hT, rT;
 function afterShow(id){ $('#hdr').classList.toggle('solo',!AA_SCREENS.includes(id)); $('#app').classList.toggle('ext',id==='s-ext'); }
-$('#ixMin').addEventListener('click',()=>$('#ixDemo').classList.toggle('min'));
+/* prototype controls: panel <-> small dot */
 
 /* discovery: lazy-loaded results on the Choose screen */
 const RES={found:[['saafe',1.2],['onemoney',2.2],['finvu',3.2],['anumati',4.4],['cams',5.6]],one:[['onemoney',2.5]],none:[],fail:null};
@@ -1594,6 +1606,12 @@ function lgApply(){ const n=lgMode()==='no'; $('#lgNew').classList.toggle('hide'
 function lgReset(){ document.querySelector('input[name=lgHas][value=no]').checked=true; $('#lgAA').value=''; $('#lgVua').value=''; lgApply(); }
 $$('input[name=lgHas]').forEach(r=>r.addEventListener('change',lgApply));
 $('#lgAA').addEventListener('change',validate1); $('#lgVua').addEventListener('input',validate1);
+
+/* ===== Prototype controls: collapse to a dot (default on phones) ===== */
+function setDemo(open){ $('#ixDemo').classList.toggle('closed',!open); document.body.classList.toggle('demo-closed',!open); }
+$('#ixMin').addEventListener('click',()=>setDemo(false));
+$('#ixFab').addEventListener('click',()=>setDemo(true));
+setDemo(window.innerWidth>940);
 </script>
 </body>
 </html>
