@@ -644,6 +644,10 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
 .bm-ok{height:40px;min-width:96px;padding:0 20px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:500 15px Roboto,sans-serif;cursor:pointer}
 .bm-ok:disabled{background:#a9cde0;cursor:default}
 .bm-it.mu .bm-cb{border-radius:5px}
+
+.fx-note{display:flex;gap:8px;margin:4px 0 10px;padding:9px 12px;border-radius:8px;background:#fff6ec;border:1px solid #f3dcc0;color:#7a4a12;font:400 13px/18px Roboto,sans-serif}
+.fx-note.hide{display:none}
+#hIn.err ~ .ac-ok{display:none!important}
 </style>
 </head>
 <body>
@@ -810,6 +814,7 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
     <div class="fx-bub hide">Creates a new account with the AA you pick. Your AA ID will be your mobile number @ that AA. Use it if you don't have an AA account yet or want a different AA.</div>
     <p class="fx-sub">Pick an AA below and verify with an OTP. That's it.</p>
     <div class="fx-body hide" id="newBody">
+      <div class="fx-note hide" id="newNote">That AA ID didn't work. Create a new AA account in under a minute instead.</div>
       <div class="bm-search fx-srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="nwQ2" placeholder="Search Account Aggregator" autocomplete="off"></div>
       <div class="fx-grp" id="nwList2"></div>
       
@@ -884,6 +889,7 @@ header.solo .hl2,header.solo .hdiv{display:none}header.solo .hl1{left:19.5px}
 <label>Discovery approach<select id="dMode"><option value="gated">Contracted AAs first + "Load more AAs" (tech lead)</option><option value="parallel">All AAs searched in parallel</option></select></label>
 <label>Discovery result<select id="dScen"><option value="found">Accounts found at 5 AAs</option><option value="one">Found only at Onemoney</option><option value="none">No AA account found</option><option value="fail">Discovery failed (no AA responded)</option></select></label>
 <label>Show "Other options" after<select id="dDelay"><option value="5">5 secs (recommended)</option><option value="10">10 secs</option><option value="0">Immediately</option><option value="99">Only after search ends</option></select></label>
+<label>Typed AA ID (I know my AA ID)<select id="dHandle"><option value="found">Found at the AA</option><option value="notfound">Not found (wrong AA ID)</option></select></label>
 <label>Consents to approve (Onemoney screen)<select id="dCons"><option value="3">3 consents</option><option value="1">1 consent</option></select></label>
 <label>Redirect AAs (not in iFrame)<select id="dAA"><option value="ok">Open their website</option><option value="down">Not responding</option></select></label>
 <p>In iFrame: <b>Anumati, Onemoney, Finvu, NADL, CAMS, Saafe</b>. All other AAs redirect to the AA's own website.</p></div></div>
@@ -1249,8 +1255,8 @@ function openHandle(){ clearSel(); collapseNew(); $('#optHandle').classList.add(
 $('#optHandle .ix-oh').addEventListener('click',openHandle);
 function valHandle(){ const v=$('#hIn').value.trim().toLowerCase(); const m=v.match(/^[a-z0-9._-]+@([a-z0-9]+)$/); let ok=false, e='';
   if(v&&!m&&!/@[a-z0-9]*$/.test(v)) e='Enter a valid AA handle, e.g. 9172xxxxxx@aaname';
-  else if(m){ const a=AAS.find(x=>x.s===m[1]); if(a){ ok=true; chId=a.id; } else if(!AAS.some(x=>x.s.startsWith(m[1])||x.n.toLowerCase().includes(m[1]))) e="We couldn't find this AA. Please check the handle."; }
-  $('#hErr').textContent=e; $('#hIn').classList.toggle('err',!!e); $('#chNext').disabled=!ok; if(!ok) chId=null; updCta(); }
+  else if(m&&m[1].length>=2){ const a=AAS.find(x=>x.s===m[1]); ok=true; chId=a?a.id:null; }
+  $('#hErr').textContent=e; $('#hIn').classList.toggle('err',!!e); $('#chNext').disabled=!ok; if(!ok) chId=null; if(ok) chMode='handle'; updCta(); }
 $('#hIn').addEventListener('input',valHandle);
 function clearSel(){ $$('#chList .ix-card,#nwList2 .ix-card').forEach(x=>x.classList.remove('sel')); chId=null; chMode=null; $('#chNext').disabled=true; updCta(); }
 function collapseHandle(){ $('#optHandle').classList.remove('sel'); $('.ix-hbox').classList.add('hide'); $('#hErr').textContent=''; }
@@ -1265,7 +1271,7 @@ $('#lnkNew').addEventListener('click',()=>{ const open=$('#newBody').classList.c
   if(open){ $('#secNew').classList.add('sel'); $('#newBody').classList.remove('hide'); $('#nwQ2').value=''; renderNew2(); setTimeout(()=>scrollToEl($('#secNew')),30); } else collapseNew(); });
 $('#nwQ2').addEventListener('input',renderNew2);
 $('#chBack').addEventListener('click',()=>{ stopDisc(); show('s-mobile'); });
-$('#chNext').addEventListener('click',()=>{ stopDisc(); dDone=true; const a=AAby(chId); proceedAA(chId, chMode==='handle'?$('#hIn').value.trim().toLowerCase():`${maskM()}@${a.s}`, chMode==='new'); });
+$('#chNext').addEventListener('click',()=>{ if(chMode==='handle'){ checkHandle(); return; } stopDisc(); dDone=true; const a=AAby(chId); proceedAA(chId, chMode==='handle'?$('#hIn').value.trim().toLowerCase():`${maskM()}@${a.s}`, chMode==='new'); });
 
 /* create new */
 function renderNew(){
@@ -1456,6 +1462,26 @@ function updBmDone(){ const n=BSEL.size; $('#bmCnt').textContent=n?`${n} bank${n
 $('#bmDone').addEventListener('click',()=>{ if(BSEL.size) $('#m-bank').classList.remove('show'); });
 $('#bmClr').addEventListener('click',()=>{ BSEL.clear(); $$('.bm-it.on').forEach(e=>e.classList.remove('on')); applyBanks(); });
 $('#dBank').addEventListener('change',()=>{ BSEL.clear(); bankName=''; $('#bankSel').classList.remove('has','multi'); $('#bankSelTxt').textContent='Select your bank name'; validate1(); });
+
+/* ===== wrong AA ID twice -> straight to Create new ===== */
+let hFails=0;
+function checkHandle(){
+  const v=$('#hIn').value.trim().toLowerCase(), m=v.match(/^[a-z0-9._-]+@([a-z0-9]+)$/); if(!m) return;
+  const a=AAS.find(x=>x.s===m[1]), b=$('#chNext'); b.disabled=true; b.textContent='Checking…';
+  setTimeout(()=>{ b.textContent='Continue';
+    if(a && $('#dHandle').value==='found'){ stopDisc(); dDone=true; hFails=0; proceedAA(a.id,v,false); return; }
+    hFails++;
+    const msg=!a?"We couldn't find this AA. Check the part after @.":`We couldn't find this AA ID at ${a.n}. Check it and try again.`;
+    if(hFails>=2){ switchToCreate(); return; }
+    $('#hErr').textContent=msg; $('#hIn').classList.add('err'); b.disabled=false; },1100);
+}
+function switchToCreate(){
+  collapseHandle(); $('#hIn').classList.remove('err'); clearSel(); stopDisc(); dDone=true;
+  $('#newNote').classList.remove('hide'); autoOpenNew();
+  if(!$('#chOther').classList.contains('ix-hid')) setTimeout(()=>scrollToEl($('#secNew')),30); else { revealOther(); setTimeout(()=>scrollToEl($('#secNew')),30); }
+}
+const _sf2=startFind; startFind=function(){ hFails=0; $('#newNote').classList.add('hide'); return _sf2(); };
+$('#hIn').addEventListener('input',()=>{ if($('#hErr').textContent&&!/valid AA handle/.test($('#hErr').textContent)){ $('#hErr').textContent=''; $('#hIn').classList.remove('err'); } });
 </script>
 </body>
 </html>
